@@ -18,12 +18,51 @@ class ServicioController extends Controller
 
     public function store(Request $request)
     {
-        $servicio = Servicio::create($request->all());
+        $datos = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'descripcion' => 'nullable|string',
+            'precio' => 'required|numeric|min:0',
+        ]);
+
+        $servicio = Servicio::create($datos);
 
         return response()->json([
             'mensaje' => 'Servicio registrado correctamente',
             'data' => $servicio
         ], 201);
+    }
+
+    public function show(Servicio $servicio)
+    {
+        return response()->json([
+            'mensaje' => 'Detalle del servicio',
+            'data' => $servicio
+        ]);
+    }
+
+    public function update(Request $request, Servicio $servicio)
+    {
+        $datos = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'descripcion' => 'nullable|string',
+            'precio' => 'required|numeric|min:0',
+        ]);
+
+        $servicio->update($datos);
+
+        return response()->json([
+            'mensaje' => 'Servicio actualizado correctamente',
+            'data' => $servicio
+        ]);
+    }
+
+    public function destroy(Servicio $servicio)
+    {
+        $servicio->delete();
+
+        return response()->json([
+            'mensaje' => 'Servicio eliminado correctamente'
+        ]);
     }
 
     public function resumen()

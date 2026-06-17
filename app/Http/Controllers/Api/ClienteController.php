@@ -18,7 +18,16 @@ class ClienteController extends Controller
 
     public function store(Request $request)
     {
-        $cliente = Cliente::create($request->all());
+        $datos = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'telefono' => 'nullable|string|max:50',
+            'direccion' => 'nullable|string|max:255',
+            'equipo' => 'nullable|string|max:255',
+            'marca' => 'nullable|string|max:255',
+            'observacion' => 'nullable|string',
+        ]);
+
+        $cliente = Cliente::create($datos);
 
         return response()->json([
             'mensaje' => 'Cliente registrado correctamente',
@@ -26,10 +35,46 @@ class ClienteController extends Controller
         ], 201);
     }
 
+    public function show(Cliente $cliente)
+    {
+        return response()->json([
+            'mensaje' => 'Detalle del cliente',
+            'data' => $cliente
+        ]);
+    }
+
+    public function update(Request $request, Cliente $cliente)
+    {
+        $datos = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'telefono' => 'nullable|string|max:50',
+            'direccion' => 'nullable|string|max:255',
+            'equipo' => 'nullable|string|max:255',
+            'marca' => 'nullable|string|max:255',
+            'observacion' => 'nullable|string',
+        ]);
+
+        $cliente->update($datos);
+
+        return response()->json([
+            'mensaje' => 'Cliente actualizado correctamente',
+            'data' => $cliente
+        ]);
+    }
+
+    public function destroy(Cliente $cliente)
+    {
+        $cliente->delete();
+
+        return response()->json([
+            'mensaje' => 'Cliente eliminado correctamente'
+        ]);
+    }
+
     public function resumen()
     {
         return response()->json([
-            'mensaje' => 'Resumen de clientes',
+            'mensaje' => 'Resumen general de clientes de Electro Frio',
             'total_clientes' => Cliente::count(),
             'clientes_activos' => Cliente::where('activo', true)->count(),
             'ultimos_clientes' => Cliente::latest()->take(5)->get()
