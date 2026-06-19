@@ -1,23 +1,27 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\CitaController;
 use App\Http\Controllers\Api\ClienteController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DetalleTecnicoController;
+use App\Http\Controllers\Api\EquipoController;
+use App\Http\Controllers\Api\PagoController;
 use App\Http\Controllers\Api\ServicioController;
+use App\Http\Controllers\Api\TecnicoController;
+use Illuminate\Support\Facades\Route;
 
-// CLIENTES
-Route::get('/clientes', [ClienteController::class, 'index']);
-Route::post('/clientes', [ClienteController::class, 'store']);
-Route::get('/clientes/{cliente}', [ClienteController::class, 'show']);
-Route::put('/clientes/{cliente}', [ClienteController::class, 'update']);
-Route::delete('/clientes/{cliente}', [ClienteController::class, 'destroy']);
+Route::get('/dashboard', [DashboardController::class, 'index']);
 
-// SERVICIOS
-Route::get('/servicios', [ServicioController::class, 'index']);
-Route::post('/servicios', [ServicioController::class, 'store']);
-Route::get('/servicios/{servicio}', [ServicioController::class, 'show']);
-Route::put('/servicios/{servicio}', [ServicioController::class, 'update']);
-Route::delete('/servicios/{servicio}', [ServicioController::class, 'destroy']);
+Route::apiResource('clientes', ClienteController::class);
+Route::apiResource('tecnicos', TecnicoController::class);
+Route::apiResource('servicios', ServicioController::class);
+Route::apiResource('equipos', EquipoController::class);
+Route::apiResource('citas', CitaController::class);
+Route::put('/citas/{cita}/finalizar', [CitaController::class, 'finalizar']);
+Route::apiResource('pagos', PagoController::class);
+Route::apiResource('detalle-tecnicos', DetalleTecnicoController::class)->parameters([
+    'detalle-tecnicos' => 'detalleTecnico',
+]);
 
-// Rutas de resumen
 Route::get('/resumen-clientes', [ClienteController::class, 'resumen']);
 Route::get('/resumen-servicios', [ServicioController::class, 'resumen']);

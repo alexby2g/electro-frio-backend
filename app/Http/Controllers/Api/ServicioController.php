@@ -8,11 +8,21 @@ use Illuminate\Http\Request;
 
 class ServicioController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $buscar = $request->query('buscar');
+
+        $servicios = Servicio::query()
+            ->when($buscar, function ($query) use ($buscar) {
+                $query->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('descripcion', 'like', "%{$buscar}%");
+            })
+            ->latest()
+            ->get();
+
         return response()->json([
             'mensaje' => 'Listado de servicios',
-            'data' => Servicio::latest()->get()
+            'data' => $servicios,
         ]);
     }
 
@@ -22,13 +32,14 @@ class ServicioController extends Controller
             'nombre' => 'required|string|max:255',
             'descripcion' => 'nullable|string',
             'precio' => 'required|numeric|min:0',
+            'activo' => 'nullable|boolean',
         ]);
 
         $servicio = Servicio::create($datos);
 
         return response()->json([
             'mensaje' => 'Servicio registrado correctamente',
-            'data' => $servicio
+            'data' => $servicio,
         ], 201);
     }
 
@@ -36,7 +47,7 @@ class ServicioController extends Controller
     {
         return response()->json([
             'mensaje' => 'Detalle del servicio',
-            'data' => $servicio
+            'data' => $servicio,
         ]);
     }
 
@@ -46,13 +57,14 @@ class ServicioController extends Controller
             'nombre' => 'required|string|max:255',
             'descripcion' => 'nullable|string',
             'precio' => 'required|numeric|min:0',
+            'activo' => 'nullable|boolean',
         ]);
 
         $servicio->update($datos);
 
         return response()->json([
             'mensaje' => 'Servicio actualizado correctamente',
-            'data' => $servicio
+            'data' => $servicio,
         ]);
     }
 
@@ -61,7 +73,7 @@ class ServicioController extends Controller
         $servicio->delete();
 
         return response()->json([
-            'mensaje' => 'Servicio eliminado correctamente'
+            'mensaje' => 'Servicio eliminado correctamente',
         ]);
     }
 
@@ -71,8 +83,8 @@ class ServicioController extends Controller
             'mensaje' => 'Resumen de servicios',
             'total_servicios' => Servicio::count(),
             'servicios_activos' => Servicio::where('activo', true)->count(),
-            'precio_promedio' => Servicio::avg('precio'),
-            'servicios' => Servicio::latest()->take(5)->get()
+            'precio_promedio' => Servicio::avg('precio') ?? 0,
+            'servicios' => Servicio::latest()->take(5)->get(),
         ]);
     }
 }

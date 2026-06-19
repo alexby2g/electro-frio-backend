@@ -8,11 +8,24 @@ use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $buscar = $request->query('buscar');
+
+        $clientes = Cliente::query()
+            ->when($buscar, function ($query) use ($buscar) {
+                $query->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('telefono', 'like', "%{$buscar}%")
+                    ->orWhere('direccion', 'like', "%{$buscar}%")
+                    ->orWhere('equipo', 'like', "%{$buscar}%")
+                    ->orWhere('marca', 'like', "%{$buscar}%");
+            })
+            ->latest()
+            ->get();
+
         return response()->json([
             'mensaje' => 'Listado de clientes',
-            'data' => Cliente::latest()->get()
+            'data' => $clientes,
         ]);
     }
 
@@ -25,13 +38,14 @@ class ClienteController extends Controller
             'equipo' => 'nullable|string|max:255',
             'marca' => 'nullable|string|max:255',
             'observacion' => 'nullable|string',
+            'activo' => 'nullable|boolean',
         ]);
 
         $cliente = Cliente::create($datos);
 
         return response()->json([
             'mensaje' => 'Cliente registrado correctamente',
-            'data' => $cliente
+            'data' => $cliente,
         ], 201);
     }
 
@@ -39,7 +53,7 @@ class ClienteController extends Controller
     {
         return response()->json([
             'mensaje' => 'Detalle del cliente',
-            'data' => $cliente
+            'data' => $cliente->load(['equipos', 'citas.servicio', 'citas.tecnico', 'pagos']),
         ]);
     }
 
@@ -52,13 +66,14 @@ class ClienteController extends Controller
             'equipo' => 'nullable|string|max:255',
             'marca' => 'nullable|string|max:255',
             'observacion' => 'nullable|string',
+            'activo' => 'nullable|boolean',
         ]);
 
         $cliente->update($datos);
 
         return response()->json([
             'mensaje' => 'Cliente actualizado correctamente',
-            'data' => $cliente
+            'data' => $cliente,
         ]);
     }
 
@@ -67,17 +82,17 @@ class ClienteController extends Controller
         $cliente->delete();
 
         return response()->json([
-            'mensaje' => 'Cliente eliminado correctamente'
+            'mensaje' => 'Cliente eliminado correctamente',
         ]);
     }
 
     public function resumen()
     {
         return response()->json([
-            'mensaje' => 'Resumen general de clientes de Electro Frio',
+            'mensaje' => 'Resumen general de clientes de Electro Frío',
             'total_clientes' => Cliente::count(),
             'clientes_activos' => Cliente::where('activo', true)->count(),
-            'ultimos_clientes' => Cliente::latest()->take(5)->get()
+            'ultimos_clientes' => Cliente::latest()->take(5)->get(),
         ]);
     }
 }
