@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CitaController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\DashboardController;
@@ -8,7 +9,27 @@ use App\Http\Controllers\Api\EquipoController;
 use App\Http\Controllers\Api\PagoController;
 use App\Http\Controllers\Api\ServicioController;
 use App\Http\Controllers\Api\TecnicoController;
+use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/health', fn () => response()->json([
+    'estado' => 'ok',
+    'servicio' => 'Electro Frío API',
+]));
+
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+Route::get('/detalle-tecnicos/{detalleTecnico}/evidencias/{evidencia}/archivo', [DetalleTecnicoController::class, 'verEvidencia'])
+    ->middleware('signed')
+    ->name('evidencias.archivo');
+
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    Route::middleware('role:administrador')->group(function () {
+        Route::apiResource('usuarios', UsuarioController::class);
+    });
 
 /*
 |--------------------------------------------------------------------------
@@ -83,12 +104,15 @@ Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy']);
 Route::get('/citas', [CitaController::class, 'index']);
 Route::post('/citas', [CitaController::class, 'store']);
 Route::get('/citas/{cita}', [CitaController::class, 'show']);
+Route::get('/citas/{cita}/documento', [CitaController::class, 'documento']);
 Route::put('/citas/{cita}', [CitaController::class, 'update']);
 Route::patch('/citas/{cita}', [CitaController::class, 'update']);
 Route::delete('/citas/{cita}', [CitaController::class, 'destroy']);
 
 Route::put('/citas/{cita}/finalizar', [CitaController::class, 'finalizar']);
 Route::patch('/citas/{cita}/finalizar', [CitaController::class, 'finalizar']);
+Route::put('/citas/{cita}/estado', [CitaController::class, 'cambiarEstado']);
+Route::patch('/citas/{cita}/estado', [CitaController::class, 'cambiarEstado']);
 
 /*
 |--------------------------------------------------------------------------
@@ -114,4 +138,7 @@ Route::post('/detalle-tecnicos', [DetalleTecnicoController::class, 'store']);
 Route::get('/detalle-tecnicos/{detalleTecnico}', [DetalleTecnicoController::class, 'show']);
 Route::put('/detalle-tecnicos/{detalleTecnico}', [DetalleTecnicoController::class, 'update']);
 Route::patch('/detalle-tecnicos/{detalleTecnico}', [DetalleTecnicoController::class, 'update']);
+Route::post('/detalle-tecnicos/{detalleTecnico}/evidencias', [DetalleTecnicoController::class, 'subirEvidencia']);
+Route::delete('/detalle-tecnicos/{detalleTecnico}/evidencias/{evidencia}', [DetalleTecnicoController::class, 'eliminarEvidencia']);
 Route::delete('/detalle-tecnicos/{detalleTecnico}', [DetalleTecnicoController::class, 'destroy']);
+});

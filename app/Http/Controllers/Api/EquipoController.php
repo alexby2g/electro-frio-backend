@@ -12,12 +12,13 @@ class EquipoController extends Controller
     {
         $buscar = $request->query('buscar');
 
-        $equipos = Equipo::with('cliente')
+        $equipos = Equipo::with('cliente')->withCount('citas')
             ->when($buscar, function ($query) use ($buscar) {
                 $query->where('tipo', 'like', "%{$buscar}%")
                     ->orWhere('marca', 'like', "%{$buscar}%")
                     ->orWhere('modelo', 'like', "%{$buscar}%")
                     ->orWhere('serie', 'like', "%{$buscar}%")
+                    ->orWhere('ubicacion', 'like', "%{$buscar}%")
                     ->orWhereHas('cliente', function ($clienteQuery) use ($buscar) {
                         $clienteQuery->where('nombre', 'like', "%{$buscar}%");
                     });
@@ -48,7 +49,7 @@ class EquipoController extends Controller
 
     public function show(Equipo $equipo)
     {
-        return response()->json(['mensaje' => 'Detalle del equipo', 'data' => $equipo->load('cliente')]);
+        return response()->json(['mensaje' => 'Detalle del equipo', 'data' => $equipo->load(['cliente', 'citas.cliente', 'citas.tecnico', 'citas.servicio', 'citas.detalleTecnico', 'citas.pagos'])]);
     }
 
     public function update(Request $request, Equipo $equipo)

@@ -14,7 +14,7 @@ class PagoController extends Controller
     {
         $buscar = $request->query('buscar');
 
-        $pagos = Pago::with(['cliente', 'cita.servicio'])
+        $pagos = Pago::with(['cliente', 'cita.servicio', 'cita.equipo'])
             ->when($buscar, function ($query) use ($buscar) {
                 $query->where('metodo_pago', 'like', "%{$buscar}%")
                     ->orWhere('estado', 'like', "%{$buscar}%")
@@ -41,14 +41,14 @@ class PagoController extends Controller
             $datos['fecha_pago'] = now()->toDateString();
         }
 
-        $pago = Pago::create($datos)->load(['cliente', 'cita.servicio']);
+        $pago = Pago::create($datos)->load(['cliente', 'cita.servicio', 'cita.equipo']);
 
         return response()->json(['mensaje' => 'Pago registrado correctamente', 'data' => $pago], 201);
     }
 
     public function show(Pago $pago)
     {
-        return response()->json(['mensaje' => 'Detalle del pago', 'data' => $pago->load(['cliente', 'cita.servicio'])]);
+        return response()->json(['mensaje' => 'Detalle del pago', 'data' => $pago->load(['cliente', 'cita.servicio', 'cita.equipo'])]);
     }
 
     public function update(Request $request, Pago $pago)
@@ -62,7 +62,7 @@ class PagoController extends Controller
 
         $pago->update($datos);
 
-        return response()->json(['mensaje' => 'Pago actualizado correctamente', 'data' => $pago->load(['cliente', 'cita.servicio'])]);
+        return response()->json(['mensaje' => 'Pago actualizado correctamente', 'data' => $pago->load(['cliente', 'cita.servicio', 'cita.equipo'])]);
     }
 
     public function destroy(Pago $pago)

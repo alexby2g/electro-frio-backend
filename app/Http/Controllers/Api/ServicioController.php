@@ -11,11 +11,18 @@ class ServicioController extends Controller
     public function index(Request $request)
     {
         $buscar = $request->query('buscar');
+        $categoria = $request->query('categoria');
 
         $servicios = Servicio::query()
             ->when($buscar, function ($query) use ($buscar) {
-                $query->where('nombre', 'like', "%{$buscar}%")
-                    ->orWhere('descripcion', 'like', "%{$buscar}%");
+                $query->where(function ($subQuery) use ($buscar) {
+                    $subQuery->where('nombre', 'like', "%{$buscar}%")
+                        ->orWhere('descripcion', 'like', "%{$buscar}%")
+                        ->orWhere('categoria', 'like', "%{$buscar}%");
+                });
+            })
+            ->when($categoria && $categoria !== 'todos', function ($query) use ($categoria) {
+                $query->where('categoria', $categoria);
             })
             ->latest()
             ->get();
@@ -31,6 +38,7 @@ class ServicioController extends Controller
         $datos = $request->validate([
             'nombre' => 'required|string|max:255',
             'descripcion' => 'nullable|string',
+            'categoria' => 'nullable|string|max:80',
             'precio' => 'required|numeric|min:0',
             'activo' => 'nullable|boolean',
         ]);
@@ -56,6 +64,7 @@ class ServicioController extends Controller
         $datos = $request->validate([
             'nombre' => 'required|string|max:255',
             'descripcion' => 'nullable|string',
+            'categoria' => 'nullable|string|max:80',
             'precio' => 'required|numeric|min:0',
             'activo' => 'nullable|boolean',
         ]);

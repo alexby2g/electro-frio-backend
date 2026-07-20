@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(AdminUserSeeder::class);
+
         $cliente1 = Cliente::create([
             'nombre' => 'Salteñas Hamacas',
             'telefono' => '70000001',

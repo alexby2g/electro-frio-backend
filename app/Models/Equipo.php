@@ -28,4 +28,9 @@ class Equipo extends Model
     {
         return $this->belongsTo(Cliente::class);
     }
+
+    public function citas()
+    {
+        return $this->hasMany(Cita::class);
+    }
 }

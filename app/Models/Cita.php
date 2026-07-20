@@ -13,6 +13,7 @@ class Cita extends Model
         'cliente_id',
         'tecnico_id',
         'servicio_id',
+        'equipo_id',
         'fecha',
         'hora',
         'estado',
@@ -39,6 +40,11 @@ class Cita extends Model
     public function servicio()
     {
         return $this->belongsTo(Servicio::class);
+    }
+
+    public function equipo()
+    {
+        return $this->belongsTo(Equipo::class);
     }
 
     public function pagos()

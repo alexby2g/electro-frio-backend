@@ -15,7 +15,16 @@ return new class extends Migration
             $table->foreignId('servicio_id')->nullable()->constrained('servicios')->nullOnDelete();
             $table->date('fecha');
             $table->time('hora')->nullable();
-            $table->enum('estado', ['pendiente', 'en_proceso', 'concluida', 'cancelada'])->default('pendiente');
+            $table->enum('estado', [
+                'pendiente',
+                'revision',
+                'en_proceso',
+                'esperando_repuesto',
+                'terminado',
+                'entregado',
+                'concluida',
+                'cancelada',
+            ])->default('pendiente');
             $table->text('descripcion')->nullable();
             $table->decimal('total', 10, 2)->default(0);
             $table->text('observacion')->nullable();
